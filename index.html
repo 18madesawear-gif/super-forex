@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Forex - AI Trading Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <i class="fas fa-bolt"></i>
+                <span>Super Forex</span>
+            </div>
+            <small class="logo-sub">Asisten Trading AI</small>
+        </div>
+        <div class="header-center">
+            <button class="nav-tab active" data-tab="dashboard">
+                <i class="fas fa-home"></i> Dashboard
+            </button>
+            <button class="nav-tab" data-tab="journal">
+                <i class="fas fa-book"></i> Jurnal Trade
+            </button>
+            <button class="nav-tab" data-tab="backtest">
+                <i class="fas fa-flask"></i> Backtest
+            </button>
+        </div>
+        <div class="header-right">
+            <button class="btn-chart-toggle" id="btnChartToggle">
+                <i class="fas fa-chart-candlestick"></i> Lihat Chart
+            </button>
+            <div class="chart-pairs-header">
+                <button class="pair-btn active" data-symbol="EURUSD">EUR/USD</button>
+                <button class="pair-btn" data-symbol="GBPUSD">GBP/USD</button>
+                <button class="pair-btn" data-symbol="XAUUSD">XAU/USD</button>
+                <button class="pair-btn" data-symbol="BTCUSD">BTC/USD</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- TradingView Chart Modal -->
+    <div class="chart-modal" id="chartModal">
+        <div class="chart-modal-content">
+            <div class="chart-modal-header">
+                <h2><i class="fas fa-chart-line"></i> TradingView Chart - <span id="currentPair">EUR/USD</span></h2>
+                <button class="btn-close-modal" id="btnCloseChart">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="chart-container">
+                <!-- TradingView Widget Container -->
+                <div id="tradingview_chart"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Split Layout -->
+    <main class="main-split" id="dashboardView">
+        <!-- LEFT: AI Chat Assistant -->
+        <section class="chat-section">
+            <div class="chat-header">
+                <h2><i class="fas fa-robot"></i> AI Trading Assistant</h2>
+                <button class="btn-clear-chat" id="clearChat">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <div class="message-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-text">
+                                                Halo! 👋 Saya Asisten AI untuk trading forex.
+                            <br><br>
+                            <strong>Saya bisa bantu:</strong>
+                            <ul>
+                                <li>📊 Analisa chart & indikator teknikal</li>
+                                <li>📰 Ringkasan berita fundamental</li>
+                                <li>🎯 Saran entry/exit point + manajemen risiko</li>
+                                <li>💡 Strategi trading & insight market</li>
+                            </ul>
+                            <br>
+                            <strong>Tips:</strong> Klik tombol "Lihat Chart" di atas untuk melihat chart TradingView!
+                            <br><br>
+                            Tanyakan apapun tentang market! 🚀
+                        </div>
+                        <span class="message-time">Now</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Tanya AI tentang market, indikator, atau strategi..." />
+                <button class="btn-send" id="sendChat">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- RIGHT: Signal Analysis + Telegram + News -->
+        <section class="right-panels">
+            <!-- TOP RIGHT: Signal Analysis + Telegram Alert -->
+            <div class="signal-panel card">
+                <h2><i class="fas fa-chart-line"></i> Analisa Sinyal</h2>
+                <div class="signal-summary">
+                    <div class="signal-box bullish" id="technicalSignal">
+                        <div class="signal-icon"><i class="fas fa-arrow-up"></i></div>
+                        <div class="signal-info">
+                            <span class="signal-label">Technical</span>
+                            <span class="signal-value">BULLISH</span>
+                            <span class="signal-strength">Strong • 75%</span>
+                        </div>
+                    </div>
+
+                    <div class="signal-box bearish" id="fundamentalSignal">
+                        <div class="signal-icon"><i class="fas fa-arrow-down"></i></div>
+                        <div class="signal-info">
+                            <span class="signal-label">Fundamental</span>
+                            <span class="signal-value">BEARISH</span>
+                            <span class="signal-strength">Moderate • 60%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Combined Recommendation -->
+                <div class="recommendation neutral">
+                    <div class="rec-header">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Rekomendasi AI</span>
+                    </div>
+                    <h3>TUNGGU KONFIRMASI</h3>
+                    <p>Konflik sinyal: Teknikal bullish vs Fundamental bearish. Tunggu konfirmasi dari price action atau news berikutnya.</p>
+                </div>
+
+                <!-- Indicators Grid -->
+                <div class="indicators-grid">
+                    <div class="indicator-item">
+                        <span class="ind-name">RSI (14)</span>
+                        <span class="ind-value overbought">72.5</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="ind-name">MACD</span>
+                        <span class="ind-value bullish">Bullish</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="ind-name">MA 50/200</span>
+                        <span class="ind-value bullish">Golden Cross</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="ind-name">Bollinger</span>
+                        <span class="ind-value neutral">Upper Band</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="ind-name">Stochastic</span>
+                        <span class="ind-value overbought">85.2</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="ind-name">Volume</span>
+                        <span class="ind-value bullish">High</span>
+                    </div>
+                </div>
+
+                <!-- Telegram Alert Setup -->
+                <div class="telegram-alert">
+                    <h3><i class="fab fa-telegram"></i> Telegram Alert</h3>
+
+                    <div class="telegram-status" id="telegramStatus">
+                        <span class="status-badge inactive">Disconnected</span>
+                    </div>
+                    <div class="telegram-form">
+                        <input type="text" id="botToken" placeholder="Bot Token (dari @BotFather)" />
+                        <input type="text" id="chatId" placeholder="Chat ID (dari @userinfobot)" />
+                        <button class="btn-telegram-connect" id="btnTelegramConnect">
+                            <i class="fas fa-plug"></i> Connect
+                        </button>
+                    </div>
+                    <div class="alert-settings">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="alertOnBullish" checked />
+                            <span>Alert saat Sinyal Bullish</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="alertOnBearish" checked />
+                            <span>Alert saat Sinyal Bearish</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="alertOnHighNews" checked />
+                            <span>Alert saat Berita High Impact</span>
+                        </label>
+                    </div>
+                    <button class="btn-test-alert" id="btnTestAlert">
+                        <i class="fas fa-paper-plane"></i> Kirim Test Alert
+                    </button>
+                </div>
+            </div>
+
+            <!-- BOTTOM RIGHT: Real-time News + AI Summary -->
+            <div class="news-panel card">
+                <div class="news-header-panel">
+                    <h2><i class="fas fa-newspaper"></i> Berita Real-time + Analisa AI</h2>
+                    <button class="btn-refresh-news" id="btnRefreshNews">
+                        <i class="fas fa-rotate"></i>
+                    </button>
+                </div>
+                <div class="news-list" id="newsList">
+                    <div class="loading-news">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Memuat berita dari API...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- TRADE JOURNAL VIEW -->
+    <main class="journal-view hidden" id="journalView">
+        <div class="journal-container">
+            <div class="journal-header-section">
+                <div>
+                    <h1><i class="fas fa-book"></i> Jurnal Trade</h1>
+                    <p class="subtitle">Catat & analisa semua trade kamu untuk improve performance</p>
+                </div>
+                <button class="btn-add-trade" id="btnAddTrade">
+                    <i class="fas fa-plus"></i> Tambah Trade
+                </button>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="journal-stats">
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Profit</span>
+                        <span class="stat-value green" id="totalProfit">$0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Win Rate</span>
+                        <span class="stat-value" id="winRate">0%</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Trades</span>
+                        <span class="stat-value" id="totalTrades">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-percent"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Profit Factor</span>
+                        <span class="stat-value" id="profitFactor">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trade List -->
+            <div class="journal-content">
+                <div class="journal-filters">
+                    <select id="filterPair" class="filter-select">
+                        <option value="all">Semua Pair</option>
+                        <option value="EURUSD">EUR/USD</option>
+                        <option value="GBPUSD">GBP/USD</option>
+                        <option value="XAUUSD">XAU/USD</option>
+                        <option value="BTCUSD">BTC/USD</option>
+                    </select>
+                    <select id="filterResult" class="filter-select">
+                        <option value="all">Semua Hasil</option>
+                        <option value="win">Win</option>
+                        <option value="loss">Loss</option>
+                    </select>
+                </div>
+
+                <div class="trade-list" id="tradeList">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>Belum ada trade tercatat</h3>
+                        <p>Klik tombol "Tambah Trade" untuk mulai mencatat trading kamu</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- BACKTEST VIEW -->
+    <main class="backtest-view hidden" id="backtestView">
+        <div class="backtest-container">
+            <div class="backtest-header-section">
+                <div>
+                    <h1><i class="fas fa-flask"></i> Backtest Strategi</h1>
+                    <p class="subtitle">Test strategi trading kamu dengan data historis</p>
+                </div>
+            </div>
+
+            <div class="backtest-content">
+                <!-- Left: Setup Panel -->
+                <div class="backtest-setup">
+                    <div class="setup-card">
+                        <h3><i class="fas fa-cog"></i> Setup Backtest</h3>
+                        
+                        <div class="form-group">
+                            <label>Pair</label>
+                            <select id="backtestPair" class="form-input">
+                                <option value="EURUSD">EUR/USD</option>
+                                <option value="GBPUSD">GBP/USD</option>
+                                <option value="XAUUSD">XAU/USD</option>
+                                <option value="BTCUSD">BTC/USD</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Timeframe</label>
+                            <select id="backtestTimeframe" class="form-input">
+                                <option value="5">5 Menit</option>
+                                <option value="15" selected>15 Menit</option>
+                                <option value="30">30 Menit</option>
+                                <option value="60">1 Jam</option>
+                                <option value="240">4 Jam</option>
+                                <option value="D">Daily</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Periode</label>
+                            <input type="date" id="backtestStartDate" class="form-input" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Sampai</label>
+                            <input type="date" id="backtestEndDate" class="form-input" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Modal Awal ($)</label>
+                            <input type="number" id="backtestBalance" class="form-input" value="10000" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Risk per Trade (%)</label>
+                            <input type="number" id="backtestRisk" class="form-input" value="2" step="0.5" />
+                        </div>
+
+                        <h4 class="strategy-label"><i class="fas fa-brain"></i> Strategi</h4>
+                        
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="useRSI" checked />
+                                <span>RSI (Oversold < 30, Overbought > 70)</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="useMACD" checked />
+                                <span>MACD Cross</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="useMA" checked />
+                                <span>MA Cross (50/200)</span>
+                            </label>
+                        </div>
+
+                        <button class="btn-run-backtest" id="btnRunBacktest">
+                            <i class="fas fa-play"></i> Jalankan Backtest
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Results Panel -->
+                <div class="backtest-results">
+                    <div class="results-card">
+                        <h3><i class="fas fa-chart-bar"></i> Hasil Backtest</h3>
+                        
+                        <div id="backtestResultsContent" class="backtest-empty">
+                            <i class="fas fa-flask"></i>
+                            <p>Setup parameter & klik "Jalankan Backtest" untuk melihat hasil</p>
+                        </div>
+
+                        <div id="backtestResultsData" class="hidden">
+                            <div class="result-stats-grid">
+                                <div class="result-stat">
+                                    <span class="result-label">Total Return</span>
+                                    <span class="result-value" id="btTotalReturn">+0%</span>
+                                </div>
+                                <div class="result-stat">
+                                    <span class="result-label">Win Rate</span>
+                                    <span class="result-value" id="btWinRate">0%</span>
+                                </div>
+                                <div class="result-stat">
+                                    <span class="result-label">Total Trades</span>
+                                    <span class="result-value" id="btTotalTrades">0</span>
+                                </div>
+                                <div class="result-stat">
+                                    <span class="result-label">Profit Factor</span>
+                                    <span class="result-value" id="btProfitFactor">0.00</span>
+                                </div>
+                                <div class="result-stat">
+                                    <span class="result-label">Max Drawdown</span>
+                                    <span class="result-value red" id="btMaxDrawdown">-0%</span>
+                                </div>
+                                <div class="result-stat">
+                                    <span class="result-label">Sharpe Ratio</span>
+                                    <span class="result-value" id="btSharpe">0.00</span>
+                                </div>
+                            </div>
+
+                            <div class="equity-curve">
+                                <h4>Equity Curve</h4>
+                                <canvas id="equityCurveChart"></canvas>
+                            </div>
+
+                            <div class="trade-log">
+                                <h4>Trade Log (10 terbaru)</h4>
+                                <div id="btTradeLog"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Trade Modal -->
+    <div class="modal" id="addTradeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Tambah Trade Baru</h2>
+                <button class="btn-close-modal" id="btnCloseAddTrade">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="addTradeForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Pair</label>
+                            <select id="tradePair" class="form-input" required>
+                                <option value="EURUSD">EUR/USD</option>
+                                <option value="GBPUSD">GBP/USD</option>
+                                <option value="XAUUSD">XAU/USD</option>
+                                <option value="BTCUSD">BTC/USD</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipe</label>
+                            <select id="tradeType" class="form-input" required>
+                                <option value="BUY">BUY</option>
+                                <option value="SELL">SELL</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Entry Price</label>
+                            <input type="number" id="tradeEntry" class="form-input" step="0.00001" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Exit Price</label>
+                            <input type="number" id="tradeExit" class="form-input" step="0.00001" required />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Lot Size</label>
+                            <input type="number" id="tradeLot" class="form-input" step="0.01" value="0.1" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Profit/Loss ($)</label>
+                            <input type="number" id="tradePL" class="form-input" step="0.01" required />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tanggal</label>
+                        <input type="date" id="tradeDate" class="form-input" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Catatan (Optional)</label>
+                        <textarea id="tradeNotes" class="form-input" rows="3" placeholder="Setup, alasan entry, emosi, dll..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit-trade">
+                        <i class="fas fa-save"></i> Simpan Trade
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TradingView Widget Script -->
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
